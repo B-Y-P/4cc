@@ -14,6 +14,7 @@ custom_api_fill_vtable(API_VTable_custom *vtable){
     vtable->get_buffer_count = get_buffer_count;
     vtable->get_buffer_next = get_buffer_next;
     vtable->get_buffer_by_name = get_buffer_by_name;
+    vtable->get_buffer_by_canonical = get_buffer_by_canonical;
     vtable->get_buffer_by_file_name = get_buffer_by_file_name;
     vtable->buffer_read_range = buffer_read_range;
     vtable->buffer_replace_range = buffer_replace_range;
@@ -200,6 +201,7 @@ custom_api_read_vtable(API_VTable_custom *vtable){
     get_buffer_count = vtable->get_buffer_count;
     get_buffer_next = vtable->get_buffer_next;
     get_buffer_by_name = vtable->get_buffer_by_name;
+    get_buffer_by_canonical = vtable->get_buffer_by_canonical;
     get_buffer_by_file_name = vtable->get_buffer_by_file_name;
     buffer_read_range = vtable->buffer_read_range;
     buffer_replace_range = vtable->buffer_replace_range;

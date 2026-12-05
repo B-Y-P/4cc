@@ -12,6 +12,7 @@
 #define custom_get_buffer_count_sig() i32 custom_get_buffer_count(Application_Links* app)
 #define custom_get_buffer_next_sig() Buffer_ID custom_get_buffer_next(Application_Links* app, Buffer_ID buffer_id, Access_Flag access)
 #define custom_get_buffer_by_name_sig() Buffer_ID custom_get_buffer_by_name(Application_Links* app, String_Const_u8 name, Access_Flag access)
+#define custom_get_buffer_by_canonical_sig() Buffer_ID custom_get_buffer_by_canonical(Application_Links* app, String_Const_u8 file_name, Access_Flag access)
 #define custom_get_buffer_by_file_name_sig() Buffer_ID custom_get_buffer_by_file_name(Application_Links* app, String_Const_u8 file_name, Access_Flag access)
 #define custom_buffer_read_range_sig() b32 custom_buffer_read_range(Application_Links* app, Buffer_ID buffer_id, Range_i64 range, u8* out)
 #define custom_buffer_replace_range_sig() b32 custom_buffer_replace_range(Application_Links* app, Buffer_ID buffer_id, Range_i64 range, String_Const_u8 string)
@@ -194,6 +195,7 @@ typedef b32 custom_enqueue_virtual_event_type(Application_Links* app, Input_Even
 typedef i32 custom_get_buffer_count_type(Application_Links* app);
 typedef Buffer_ID custom_get_buffer_next_type(Application_Links* app, Buffer_ID buffer_id, Access_Flag access);
 typedef Buffer_ID custom_get_buffer_by_name_type(Application_Links* app, String_Const_u8 name, Access_Flag access);
+typedef Buffer_ID custom_get_buffer_by_canonical_type(Application_Links* app, String_Const_u8 file_name, Access_Flag access);
 typedef Buffer_ID custom_get_buffer_by_file_name_type(Application_Links* app, String_Const_u8 file_name, Access_Flag access);
 typedef b32 custom_buffer_read_range_type(Application_Links* app, Buffer_ID buffer_id, Range_i64 range, u8* out);
 typedef b32 custom_buffer_replace_range_type(Application_Links* app, Buffer_ID buffer_id, Range_i64 range, String_Const_u8 string);
@@ -377,6 +379,7 @@ struct API_VTable_custom{
     custom_get_buffer_count_type *get_buffer_count;
     custom_get_buffer_next_type *get_buffer_next;
     custom_get_buffer_by_name_type *get_buffer_by_name;
+    custom_get_buffer_by_canonical_type *get_buffer_by_canonical;
     custom_get_buffer_by_file_name_type *get_buffer_by_file_name;
     custom_buffer_read_range_type *buffer_read_range;
     custom_buffer_replace_range_type *buffer_replace_range;
@@ -561,6 +564,7 @@ internal b32 enqueue_virtual_event(Application_Links* app, Input_Event* event);
 internal i32 get_buffer_count(Application_Links* app);
 internal Buffer_ID get_buffer_next(Application_Links* app, Buffer_ID buffer_id, Access_Flag access);
 internal Buffer_ID get_buffer_by_name(Application_Links* app, String_Const_u8 name, Access_Flag access);
+internal Buffer_ID get_buffer_by_canonical(Application_Links* app, String_Const_u8 file_name, Access_Flag access);
 internal Buffer_ID get_buffer_by_file_name(Application_Links* app, String_Const_u8 file_name, Access_Flag access);
 internal b32 buffer_read_range(Application_Links* app, Buffer_ID buffer_id, Range_i64 range, u8* out);
 internal b32 buffer_replace_range(Application_Links* app, Buffer_ID buffer_id, Range_i64 range, String_Const_u8 string);
@@ -745,6 +749,7 @@ global custom_enqueue_virtual_event_type *enqueue_virtual_event = 0;
 global custom_get_buffer_count_type *get_buffer_count = 0;
 global custom_get_buffer_next_type *get_buffer_next = 0;
 global custom_get_buffer_by_name_type *get_buffer_by_name = 0;
+global custom_get_buffer_by_canonical_type *get_buffer_by_canonical = 0;
 global custom_get_buffer_by_file_name_type *get_buffer_by_file_name = 0;
 global custom_buffer_read_range_type *buffer_read_range = 0;
 global custom_buffer_replace_range_type *buffer_replace_range = 0;

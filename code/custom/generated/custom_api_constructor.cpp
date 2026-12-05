@@ -67,6 +67,12 @@ custom_api_construct(Arena *arena){
         api_param(arena, call, "Access_Flag", "access");
     }
     {
+        API_Call *call = api_call_with_location(arena, result, string_u8_litexpr("get_buffer_by_canonical"), string_u8_litexpr("Buffer_ID"), string_u8_litexpr(""));
+        api_param(arena, call, "Application_Links*", "app");
+        api_param(arena, call, "String_Const_u8", "file_name");
+        api_param(arena, call, "Access_Flag", "access");
+    }
+    {
         API_Call *call = api_call_with_location(arena, result, string_u8_litexpr("get_buffer_by_file_name"), string_u8_litexpr("Buffer_ID"), string_u8_litexpr(""));
         api_param(arena, call, "Application_Links*", "app");
         api_param(arena, call, "String_Const_u8", "file_name");

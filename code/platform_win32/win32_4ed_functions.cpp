@@ -287,58 +287,55 @@ win32_file_attributes_from_HANDLE(HANDLE file){
 
 internal
 system_get_file_list_sig(){
-    File_List result = {};
-    String_Const_u8 search_pattern = {};
-    if (character_is_slash(string_get_character(directory, directory.size - 1))){
-        search_pattern = push_u8_stringf(arena, "%.*s*", string_expand(directory));
-    }
-    else{
-        search_pattern = push_u8_stringf(arena, "%.*s\\*", string_expand(directory));
-    }
+    Temp_Memory temp = begin_temp(arena);
+    b32 is_dir = character_is_slash(string_get_character(directory, directory.size - 1));
+    String_Const_u8 pattern = push_u8_stringf(arena, "%.*s%s", string_expand(directory), (is_dir ? "" : "\\"));
+    String_u16 name_16 = string_u16_from_string_u8(arena, pattern, StringFill_NullTerminate);
+    HANDLE dir = CreateFileW((LPWSTR)name_16.str, FILE_LIST_DIRECTORY, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, 0);
+    end_temp(temp);
     
-    WIN32_FIND_DATA find_data = {};
-    HANDLE search = FindFirstFile_utf8(arena, search_pattern.str, &find_data);
-    if (search != INVALID_HANDLE_VALUE){
-        File_Info *first = 0;
-        File_Info *last = 0;
-        i32 count = 0;
-        
-        for (;;){
-            String_Const_u16 file_name_utf16 = SCu16(find_data.cFileName);
-            if (!(string_match(file_name_utf16, string_u16_litexpr(L".")) ||
-                  string_match(file_name_utf16, string_u16_litexpr(L"..")))){
-                String_Const_u8 file_name = string_u8_from_string_u16(arena, file_name_utf16,
-                                                                      StringFill_NullTerminate).string;
-                
-                File_Info *info = push_array(arena, File_Info, 1);
-                sll_queue_push(first, last, info);
-                count += 1;
-                
-                info->file_name = file_name;
-                info->attributes.size = win32_u64_from_u32_u32(find_data.nFileSizeHigh,
-                                                               find_data.nFileSizeLow);
-                info->attributes.last_write_time = win32_u64_from_filetime(find_data.ftLastWriteTime);
-                info->attributes.flags = win32_convert_file_attribute_flags(find_data.dwFileAttributes);
-            }
-            if (!FindNextFile(search, &find_data)){
-                break;
-            }
+    if (dir == INVALID_HANDLE_VALUE){ return {}; }
+    
+    File_Info *first = 0;
+    File_Info *last = 0;
+    i32 count = 0;
+    
+    u8 buffer[64*1024];
+    if (!GetFileInformationByHandleEx(dir, FileIdExtdDirectoryRestartInfo, buffer, sizeof(buffer))){ return {}; }
+    
+    for (FILE_ID_EXTD_DIR_INFO *file_info = (FILE_ID_EXTD_DIR_INFO*)buffer;;){
+        String_Const_u16 file_name_utf16 = SCu16((u16*)file_info->FileName, (u16*)((u8*)file_info->FileName + file_info->FileNameLength));
+        if (!string_match(file_name_utf16, string_u16_litexpr(L".")) &&
+            !string_match(file_name_utf16, string_u16_litexpr(L".."))){
+            
+            File_Info *info = push_array(arena, File_Info, 1);
+            sll_queue_push(first, last, info);
+            count += 1;
+            
+            info->file_name = string_u8_from_string_u16(arena, file_name_utf16, StringFill_NullTerminate).string;
+            info->attributes.size = file_info->EndOfFile.QuadPart;
+            info->attributes.last_write_time = file_info->LastWriteTime.QuadPart;
+            info->attributes.flags = win32_convert_file_attribute_flags(file_info->FileAttributes);
         }
         
-        result.infos = push_array(arena, File_Info*, count);
-        result.count = count;
-        
-        i32 counter = 0;
-        for (File_Info *node = first;
-             node != 0;
-             node = node->next){
-            result.infos[counter] = node;
-            counter += 1;
+        if (file_info->NextEntryOffset){
+            file_info = (FILE_ID_EXTD_DIR_INFO*)((u8*)file_info + file_info->NextEntryOffset);
+        } else if (GetFileInformationByHandleEx(dir, FileIdExtdDirectoryInfo, buffer, sizeof(buffer))) {
+            file_info = (FILE_ID_EXTD_DIR_INFO*)buffer;
+        } else {
+            break;
         }
-        FindClose(search);
     }
     
-    return(result);
+    CloseHandle(dir);
+    
+    File_List list = {};
+    list.infos = push_array(arena, File_Info*, count);
+    for (File_Info *n = first; n; n=n->next){
+        list.infos[list.count++] = n;
+    }
+    
+    return(list);
 }
 
 internal
@@ -475,7 +472,7 @@ color_picker_hook(HWND Window, UINT Message, WPARAM WParam, LPARAM LParam){
             if(GetDlgCtrlID(swatch_window) == 0x2c5)
             {
                 CHOOSECOLORW *win32_params =
-                (CHOOSECOLORW *)GetWindowLongPtr(Window, GWLP_USERDATA);
+                    (CHOOSECOLORW *)GetWindowLongPtr(Window, GWLP_USERDATA);
                 if(win32_params)
                 {
                     Color_Picker *picker = (Color_Picker*)win32_params->lCustData;
