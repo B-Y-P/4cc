@@ -204,20 +204,25 @@ get_buffer_by_name(Application_Links *app, String_Const_u8 name, Access_Flag acc
 }
 
 api(custom) function Buffer_ID
-get_buffer_by_file_name(Application_Links *app, String_Const_u8 file_name, Access_Flag access)
+get_buffer_by_canonical(Application_Links *app, String_Const_u8 file_name, Access_Flag access)
 {
     Models *models = (Models*)app->cmd_context;
-    Editing_File_Name canon = {};
-    Buffer_ID result = false;
-    Scratch_Block scratch(app);
-    if (get_canon_name(scratch, file_name, &canon)){
-        Working_Set *working_set = &models->working_set;
-        Editing_File *file = working_set_contains_canon(working_set, string_from_file_name(&canon));
-        if (api_check_buffer(file, access)){
-            result = file->id;
+    Editing_File *file = working_set_contains_canon(&models->working_set, file_name);
+    return api_check_buffer(file, access) ? file->id : 0;
+}
+
+api(custom) function Buffer_ID
+get_buffer_by_file_name(Application_Links *app, String_Const_u8 file_name, Access_Flag access)
+{
+    Buffer_ID result = get_buffer_by_canonical(app, file_name, access);
+    if (result == 0){
+        Scratch_Block scratch(app);
+        Editing_File_Name canon = {};
+        if (get_canon_name(scratch, file_name, &canon)){
+            result = get_buffer_by_canonical(app, string_from_file_name(&canon), access);
         }
     }
-    return(result);
+    return result;
 }
 
 api(custom) function b32
@@ -1985,7 +1990,7 @@ managed_scope_get_attachment(Application_Links *app, Managed_Scope scope, Manage
         }
         else{
 #define M \
-"ERROR: scope attachment already exists with a size smaller than the requested size; no attachment pointer can be returned."
+    "ERROR: scope attachment already exists with a size smaller than the requested size; no attachment pointer can be returned."
             print_message(app, string_u8_litexpr(M));
 #undef M
         }

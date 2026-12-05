@@ -311,7 +311,6 @@ generate_hot_directory_file_list(Application_Links *app, Lister *lister){
     }
     lister_set_text_field(lister, hot);
     lister_set_key(lister, string_front_of_path(hot));
-    
     File_List file_list = system_get_file_list(scratch, hot);
     end_temp(temp);
     
@@ -333,6 +332,8 @@ generate_hot_directory_file_list(Application_Links *app, Lister *lister){
             lister_add_item(lister, lister_prealloced(file_name), empty_string_prealloced, file_name.str, 0);
         }
         
+        hot = system_get_canonical(scratch, hot);
+        
         for (File_Info **info = file_list.infos;
              info < one_past_last;
              info += 1){
@@ -341,15 +342,15 @@ generate_hot_directory_file_list(Application_Links *app, Lister *lister){
             char *is_loaded = "";
             char *status_flag = "";
             
-            Buffer_ID buffer = {};
+            Buffer_ID buffer = 0;
             
             {
                 Temp_Memory path_temp = begin_temp(lister->arena);
                 List_String_Const_u8 list = {};
                 string_list_push(lister->arena, &list, hot);
-                string_list_push_overlap(lister->arena, &list, '/', (**info).file_name);
+                string_list_push_overlap(lister->arena, &list, OS_SLASH[0], (**info).file_name);
                 String_Const_u8 full_file_path = string_list_flatten(lister->arena, list);
-                buffer = get_buffer_by_file_name(app, full_file_path, Access_Always);
+                buffer = get_buffer_by_canonical(app, full_file_path, Access_Always);
                 end_temp(path_temp);
             }
             
@@ -638,11 +639,11 @@ CUSTOM_DOC("Interactively open a file out of the file system.")
             if (HasFlag(attribs.flags, FileAttribute_IsDirectory)){
                 set_hot_directory(app, full_file_name);
                 continue;
-			}
-			if (string_looks_like_drive_letter(file_name)){
-				set_hot_directory(app, file_name);
-				continue;
-			}
+            }
+            if (string_looks_like_drive_letter(file_name)){
+                set_hot_directory(app, file_name);
+                continue;
+            }
             if (query_create_folder(app, file_name)){
                 set_hot_directory(app, full_file_name);
                 continue;
@@ -691,11 +692,11 @@ CUSTOM_DOC("Interactively creates a new file.")
             if (HasFlag(attribs.flags, FileAttribute_IsDirectory)){
                 set_hot_directory(app, full_file_name);
                 continue;
-			}
-			if (string_looks_like_drive_letter(file_name)){
-				set_hot_directory(app, file_name);
-				continue;
-			}
+            }
+            if (string_looks_like_drive_letter(file_name)){
+                set_hot_directory(app, file_name);
+                continue;
+            }
             if (query_create_folder(app, file_name)){
                 set_hot_directory(app, full_file_name);
                 continue;

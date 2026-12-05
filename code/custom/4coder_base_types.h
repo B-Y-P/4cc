@@ -197,10 +197,13 @@
 
 #if OS_WINDOWS
 # define OS_NAME "win"
+# define OS_SLASH "\\"
 #elif OS_LINUX
 # define OS_NAME "linux"
+# define OS_SLASH "/"
 #elif OS_MAC
 # define OS_NAME "mac"
+# define OS_SLASH "/"
 #else
 # error no name for this operating system
 #endif
