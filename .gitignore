@@ -1,4 +1,6 @@
 build/
+code/generated/
+code/custom/generated/
 current_dist*/
 distributions/
 .DS_Store
