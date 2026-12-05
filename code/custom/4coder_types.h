@@ -212,6 +212,7 @@ enum{
     BufferCreate_MustAttachToFile = 0x10,
     BufferCreate_NeverAttachToFile = 0x20,
     BufferCreate_SuppressNewFileHook = 0x40,
+    BufferCreate_IsCanonical = 0x80,
 };
 
 api(custom)

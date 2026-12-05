@@ -126,7 +126,7 @@ prj_open_files_pattern_filter__rec(Application_Links *app, String8 path, Prj_Pat
             if (prj_match_in_pattern_list(file_name, blacklist)){
                 continue;
             }
-            String8 new_path = push_u8_stringf(scratch, "%.*s%.*s/", string_expand(path), string_expand(file_name));
+            String8 new_path = push_u8_stringf(scratch, "%.*s%.*s" OS_SLASH, string_expand(path), string_expand(file_name));
             prj_open_files_pattern_filter__rec(app, new_path, whitelist, blacklist, flags);
         }
         else{
@@ -137,7 +137,7 @@ prj_open_files_pattern_filter__rec(Application_Links *app, String8 path, Prj_Pat
                 continue;
             }
             String8 full_path = push_u8_stringf(scratch, "%.*s%.*s", string_expand(path), string_expand(file_name));
-            create_buffer(app, full_path, 0);
+            create_buffer(app, full_path, BufferCreate_IsCanonical);
         }
     }
 }
@@ -148,7 +148,8 @@ prj_open_files_pattern_filter(Application_Links *app, String8 dir, Prj_Pattern_L
     Scratch_Block scratch(app);
     String8 directory = dir;
     if (!character_is_slash(string_get_character(directory, directory.size - 1))){
-        directory = push_u8_stringf(scratch, "%.*s/", string_expand(dir));
+        directory = push_u8_stringf(scratch, "%.*s" OS_SLASH, string_expand(dir));
+        directory = system_get_canonical(scratch, directory);
     }
     prj_open_files_pattern_filter__rec(app, directory, whitelist, blacklist, flags);
 }
@@ -159,7 +160,7 @@ prj_open_all_files_with_ext_in_hot(Application_Links *app, String8Array array, P
     String8 hot = push_hot_directory(app, scratch);
     String8 directory = hot;
     if (!character_is_slash(string_get_character(hot, hot.size - 1))){
-        directory = push_u8_stringf(scratch, "%.*s/", string_expand(hot));
+        directory = push_u8_stringf(scratch, "%.*s" OS_SLASH, string_expand(hot));
     }
     Prj_Pattern_List whitelist = prj_pattern_list_from_extension_array(scratch, array);
     Prj_Pattern_List blacklist = prj_get_standard_blacklist(scratch);
@@ -526,8 +527,8 @@ prj_setup_scripts(Application_Links *app, Prj_Setup_Script_Flags flags){
         status = prj_file_is_setup(app, script_path, string_u8_litexpr("build"));
         needs_to_do_work =
             !status.project_exists ||
-        (do_bat_script && !status.bat_exists) ||
-        (do_sh_script && !status.sh_exists);
+            (do_bat_script && !status.bat_exists) ||
+            (do_sh_script && !status.sh_exists);
     }
     else{
         needs_to_do_work = true;
@@ -758,7 +759,7 @@ prj_exec_command_fkey_index(Application_Links *app, i32 fkey_index){
     
     // try user override
     {
-        Variable_Handle fkey_override = 
+        Variable_Handle fkey_override =
             def_get_config_var(vars_save_string_lit("fkey_command_override"));
         if (!vars_is_nil(fkey_override)){
             String_Const_u8 name = def_get_config_string(scratch, vars_save_string_lit("user_name"));
