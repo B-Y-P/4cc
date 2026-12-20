@@ -190,7 +190,7 @@ void build(Arena *arena,
     fm_popdir(temp);
 }
 
-#elif COMPILER_GCC && OS_LINUX ////////////////////////////////////////////////////////////////////
+#elif (COMPILER_GCC || COMPILER_CLANG) && OS_LINUX ////////////////////////////////////////////////////////////////////
 
 void build(Arena *arena,
            const char* out_file,
@@ -204,17 +204,22 @@ void build(Arena *arena,
     
     Build_Line line;
     fm_init_build_line(&line);
-    
-    fm_add_to_line(line, "g++");
+
+    fm_add_to_line(line, "c++");
     
     fm_add_to_line(line, "-o %s", out_file);
     
     const char* opts[] = {
-        "-D_GNU_SOURCE",                    // Enable GNU extentions
         "-fPIC",                            // Enable Position Independent Code
+#if COMPILER_GCC
         "-fno-threadsafe-statics -pthread", // Don't use C++ thread safety routines
+        "-D_GNU_SOURCE",                    // Enable GNU extentions
+#endif
         "-Wno-write-strings",               // Disable "warning: deprecated conversion from string constant to 'char*'"
         "-Wno-unused-result",               // Disable "warning: ignoring return value of 'function_name'"
+        "-Wno-switch",                      // Disable "enumeration value B not handled in switch"
+        "-Wno-null-dereference",            // Disable "warning: binding dereferenced null pointer to reference has undefined behavior"
+        "-Wno-missing-declarations",        // Disable "warning: declaration does not declare anything"
         "-std=c++11",
     };
     

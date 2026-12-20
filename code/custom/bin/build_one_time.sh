@@ -33,10 +33,10 @@ fi
 
 debug=-g
 
-opts="-Wno-write-strings -Wno-null-dereference -Wno-comment -Wno-switch -Wno-missing-declarations -Wno-logical-op-parentheses -g -DOS_LINUX=1 -DOS_WINDOWS=0 -DOS_MAC=0"
+opts="-std=c++11 -Wno-write-strings -Wno-null-dereference -Wno-comment -Wno-switch -Wno-missing-declarations -Wno-logical-op-parentheses -g -DOS_LINUX=1 -DOS_WINDOWS=0 -DOS_MAC=0"
 
 pushd $dst
-g++ -I"$CUSTOM_ROOT" $opts $full_target -o one_time
+c++ -I"$CUSTOM_ROOT" $opts $full_target -o one_time
 popd
 
 
