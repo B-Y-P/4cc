@@ -43,16 +43,102 @@
 #include "generated/graphics_api.cpp"
 #include "generated/font_api.cpp"
 
+//- NOTE(BYP): static linking 4ed with 4ed_app
+#define STATIC_LINK_API
+#define function static
+
 #include "4coder_base_types.cpp"
+#include "4coder_doc_content_types.h"
 #include "4coder_stringf.cpp"
 #include "4coder_events.cpp"
 #include "4coder_hash_functions.cpp"
 #include "4coder_table.cpp"
 #include "4coder_log.cpp"
-
 #include "4coder_search_list.cpp"
 
+#include "4coder_profile.h"
+#include "4coder_command_map.h"
+
+#include "4ed_render_target.h"
+#include "4ed.h"
+#include "4ed_buffer_model.h"
+#include "4ed_coroutine.h"
+
+#include "4ed_dynamic_variables.h"
+
+#include "4ed_buffer_model.h"
+#include "4ed_translation.h"
+#include "4ed_buffer.h"
+#include "4ed_history.h"
+#include "4ed_file.h"
+
+#include "4ed_working_set.h"
+#include "4ed_hot_directory.h"
+#include "4ed_cli.h"
+#include "4ed_layout.h"
+#include "4ed_view.h"
+#include "4ed_edit.h"
+#include "4ed_text_layout.h"
+#include "4ed_font_set.h"
+#include "4ed_log.h"
+#include "4ed_app_models.h"
+
+#include "4coder_layout.cpp"
+#include "4coder_string_match.h"
+#include "4coder_token.h"
+#include "4coder_string_match.cpp"
+#include "4coder_system_helpers.cpp"
+
+#include "generated/custom_api.h"
+#include "generated/custom_api.cpp"
+
+#include "4coder_app_links_allocator.cpp"
+#include "4coder_system_allocator.cpp"
+#include "4coder_profile.cpp"
+#include "4coder_profile_static_enable.cpp"
+#include "4coder_hash_functions.cpp"
+#include "4coder_buffer_seek_constructors.cpp"
+#include "4coder_command_map.cpp"
+#include "4coder_codepoint_map.cpp"
+
+#include "4coder_token.cpp"
+#include "generated/lexer_cpp.h"
+#include "4ed_api_definition.h"
+#include "generated/lexer_cpp.cpp"
+
+#include "4ed_api_definition.cpp"
+#include "generated/custom_api_constructor.cpp"
+#include "4ed_api_parser.cpp"
+#include "4coder_doc_content_types.cpp"
+#include "docs/4ed_doc_helper.h"
+#include "docs/4ed_doc_helper.cpp"
+#include "docs/4ed_doc_custom_api.cpp"
+
+#include "4ed_log.cpp"
+#include "4ed_coroutine.cpp"
+#include "4ed_mem.cpp"
+#include "4ed_dynamic_variables.cpp"
+#include "4ed_font_set.cpp"
+#include "4ed_translation.cpp"
+#include "4ed_render_target.cpp"
+
+#include "4ed_app_models.cpp"
+#include "4ed_buffer.cpp"
+#include "4ed_string_matching.cpp"
+#include "4ed_history.cpp"
+#include "4ed_file.cpp"
+#include "4ed_working_set.cpp"
+#include "4ed_hot_directory.cpp"
+#include "4ed_cli.cpp"
+#include "4ed_layout.cpp"
+#include "4ed_view.cpp"
+#include "4ed_edit.cpp"
+#include "4ed_text_layout.cpp"
+#include "4ed_api_implementation.cpp"
+#include "4ed.cpp"
+
 #undef function
+#undef Bind
 #define UNICODE
 #include <Windows.h>
 #define function static
@@ -109,13 +195,6 @@ struct Win32_Input_Chunk{
 
 #define SLASH '\\'
 #define DLL "dll"
-
-#include "4coder_hash_functions.cpp"
-#include "4coder_system_allocator.cpp"
-#include "4coder_codepoint_map.cpp"
-
-#include "4ed_mem.cpp"
-#include "4ed_font_set.cpp"
 
 ////////////////////////////////
 
@@ -1581,6 +1660,9 @@ WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdS
     // NOTE(allen): load core
     log_os("Loading 4ed core...\n");
     
+    #if 1
+    App_Functions app = app_get_functions();
+    #else
     System_Library core_library = {};
     App_Functions app = {};
     {
@@ -1610,6 +1692,7 @@ WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdS
             system_error_box(msg);
         }
     }
+    #endif
     
     log_os(" core loaded\n");
     

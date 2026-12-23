@@ -462,23 +462,6 @@ dispatch_build(Arena* arena, BuildFlags flags) {
         }
     }
     
-    // Build 4ed_app
-    {
-        List_String_Const_char files = {};
-        string_list_push(arena, &files, SCchar(fm_str(arena, SRC_ROOT, "/4ed_app_target.cpp")));
-        
-        List_String_Const_char exports = {};
-        string_list_push(arena, &exports, SCchar("app_get_functions"));
-        
-        BuildFlags opts = flags;
-        opts.opts = flags.type | flags.opts | SHARED_CODE;
-        build(arena, "4ed_app" DLL, files, defines, exports, includes, opts);
-        
-        if (prev_error != 0) {
-            return;
-        }
-    }
-    
     // Build Platform Layer
     {
         List_String_Const_char files = {};
