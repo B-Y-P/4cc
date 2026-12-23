@@ -32,32 +32,22 @@ struct Plat_Settings{
     char *user_directory;
 };
 
-#define App_Read_Command_Line_Sig(name) \
-void *name(Thread_Context *tctx,\
-String_Const_u8 current_directory,\
-Plat_Settings *plat_settings,\
-char ***files,   \
-i32 **file_count,\
-i32 argc,        \
-char **argv)
-
-typedef App_Read_Command_Line_Sig(App_Read_Command_Line);
 
 struct Custom_API{
     _Get_Version_Type *get_version;
     _Init_APIs_Type *init_apis;
 };
 
-#define App_Init_Sig(name) \
-void name(Thread_Context *tctx,     \
-Render_Target *target,    \
-void *base_ptr,           \
-String_Const_u8 current_directory,\
-Custom_API api)
-
-typedef App_Init_Sig(App_Init);
-
-#include "4ed_cursor_codes.h"
+typedef i32 Application_Mouse_Cursor;
+enum{
+    APP_MOUSE_CURSOR_DEFAULT,
+    APP_MOUSE_CURSOR_ARROW,
+    APP_MOUSE_CURSOR_IBEAM,
+    APP_MOUSE_CURSOR_LEFTRIGHT,
+    APP_MOUSE_CURSOR_UPDOWN,
+    // never below this
+    APP_MOUSE_CURSOR_COUNT
+};
 
 struct Application_Step_Result{
     Application_Mouse_Cursor mouse_cursor_type;
@@ -77,32 +67,6 @@ struct Application_Step_Input{
     b32 trying_to_kill;
 };
 
-#define App_Step_Sig(name) Application_Step_Result \
-name(Thread_Context *tctx,                 \
-Render_Target *target,                \
-void *base_ptr,                       \
-Application_Step_Input *input)
-
-typedef App_Step_Sig(App_Step);
-
-typedef b32 Log_Function(String_Const_u8 str);
-typedef Log_Function *App_Get_Logger(void);
-typedef void App_Load_VTables(API_VTable_system *vtable_system,
-                              API_VTable_font *vtable_font,
-                              API_VTable_graphics *vtable_graphics);
-
-struct App_Functions{
-    App_Load_VTables *load_vtables;
-    App_Get_Logger *get_logger;
-    App_Read_Command_Line *read_command_line;
-    App_Init *init;
-    App_Step *step;
-};
-
-#define App_Get_Functions_Sig(name) App_Functions name()
-typedef App_Get_Functions_Sig(App_Get_Functions);
-
 #endif
 
 // BOTTOM
-

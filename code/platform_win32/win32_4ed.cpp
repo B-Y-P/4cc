@@ -14,6 +14,12 @@
 
 // #define WIN32_DX11
 
+#pragma comment(lib, "user32.lib")
+#pragma comment(lib, "winmm.lib")
+#pragma comment(lib, "gdi32.lib")
+#pragma comment(lib, "comdlg32.lib")
+#pragma comment(lib, "userenv.lib")
+
 #include <stdio.h>
 
 #include "4coder_base_types.h"
@@ -43,16 +49,102 @@
 #include "generated/graphics_api.cpp"
 #include "generated/font_api.cpp"
 
+//- NOTE(BYP): static linking 4ed with 4ed_app
+#define STATIC_LINK_API
+#define function static
+
 #include "4coder_base_types.cpp"
+#include "4coder_doc_content_types.h"
 #include "4coder_stringf.cpp"
 #include "4coder_events.cpp"
 #include "4coder_hash_functions.cpp"
 #include "4coder_table.cpp"
 #include "4coder_log.cpp"
-
 #include "4coder_search_list.cpp"
 
+#include "4coder_profile.h"
+#include "4coder_command_map.h"
+
+#include "4ed_render_target.h"
+#include "4ed.h"
+#include "4ed_buffer_model.h"
+#include "4ed_coroutine.h"
+
+#include "4ed_dynamic_variables.h"
+
+#include "4ed_buffer_model.h"
+#include "4ed_translation.h"
+#include "4ed_buffer.h"
+#include "4ed_history.h"
+#include "4ed_file.h"
+
+#include "4ed_working_set.h"
+#include "4ed_hot_directory.h"
+#include "4ed_cli.h"
+#include "4ed_layout.h"
+#include "4ed_view.h"
+#include "4ed_edit.h"
+#include "4ed_text_layout.h"
+#include "4ed_font_set.h"
+#include "4ed_log.h"
+#include "4ed_app_models.h"
+
+#include "4coder_layout.cpp"
+#include "4coder_string_match.h"
+#include "4coder_token.h"
+#include "4coder_string_match.cpp"
+#include "4coder_system_helpers.cpp"
+
+#include "generated/custom_api.h"
+#include "generated/custom_api.cpp"
+
+#include "4coder_app_links_allocator.cpp"
+#include "4coder_system_allocator.cpp"
+#include "4coder_profile.cpp"
+#include "4coder_profile_static_enable.cpp"
+#include "4coder_hash_functions.cpp"
+#include "4coder_buffer_seek_constructors.cpp"
+#include "4coder_command_map.cpp"
+#include "4coder_codepoint_map.cpp"
+
+#include "4coder_token.cpp"
+#include "generated/lexer_cpp.h"
+#include "4ed_api_definition.h"
+#include "generated/lexer_cpp.cpp"
+
+#include "4ed_api_definition.cpp"
+#include "generated/custom_api_constructor.cpp"
+#include "4ed_api_parser.cpp"
+#include "4coder_doc_content_types.cpp"
+#include "docs/4ed_doc_helper.h"
+#include "docs/4ed_doc_helper.cpp"
+#include "docs/4ed_doc_custom_api.cpp"
+
+#include "4ed_log.cpp"
+#include "4ed_coroutine.cpp"
+#include "4ed_mem.cpp"
+#include "4ed_dynamic_variables.cpp"
+#include "4ed_font_set.cpp"
+#include "4ed_translation.cpp"
+#include "4ed_render_target.cpp"
+
+#include "4ed_app_models.cpp"
+#include "4ed_buffer.cpp"
+#include "4ed_string_matching.cpp"
+#include "4ed_history.cpp"
+#include "4ed_file.cpp"
+#include "4ed_working_set.cpp"
+#include "4ed_hot_directory.cpp"
+#include "4ed_cli.cpp"
+#include "4ed_layout.cpp"
+#include "4ed_view.cpp"
+#include "4ed_edit.cpp"
+#include "4ed_text_layout.cpp"
+#include "4ed_api_implementation.cpp"
+#include "4ed.cpp"
+
 #undef function
+#undef Bind
 #define UNICODE
 #include <Windows.h>
 #define function static
@@ -109,13 +201,6 @@ struct Win32_Input_Chunk{
 
 #define SLASH '\\'
 #define DLL "dll"
-
-#include "4coder_hash_functions.cpp"
-#include "4coder_system_allocator.cpp"
-#include "4coder_codepoint_map.cpp"
-
-#include "4ed_mem.cpp"
-#include "4ed_font_set.cpp"
 
 ////////////////////////////////
 
@@ -201,8 +286,6 @@ struct Win32_Vars{
     b32 waiting_for_launch;
     
     System_Mutex global_frame_mutex;
-    
-    Log_Function *log_string;
 };
 
 ////////////////////////////////
@@ -651,12 +734,18 @@ os_popup_error(char *title, char *message){
     ExitProcess(1);
 }
 
+#if ARCH_X64
+#pragma comment(lib, "..\\non-source\\foreign\\x64\\freetype.lib")
+#elif ARCH_X86
+#pragma comment(lib, "..\\non-source\\foreign\\x86\\freetype.lib")
+#endif
+
 #include "4ed_font_provider_freetype.h"
 #include "4ed_font_provider_freetype.cpp"
 
 #if defined( WIN32_DX11 )
 #include "win32_dx11.cpp"
-#else
+#else  // WIN32_OPENGL
 #include "win32_opengl.cpp"
 #endif
 
@@ -1467,7 +1556,7 @@ win32_proc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam){
         {
             if (win32vars.clip_catch_all){
                 win32vars.got_useful_event = true;
-                LogEventLit(win32vars.log_string(M), scratch, 0, 0, system_thread_get_id(),
+                LogEventLit(log_string(M), scratch, 0, 0, system_thread_get_id(),
                             "new clipboard contents");
             }
         }break;
@@ -1578,46 +1667,11 @@ WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdS
         log_os(" detected dpi %f\n", win32vars.screen_scale_factor);
     }
     
-    // NOTE(allen): load core
-    log_os("Loading 4ed core...\n");
-    
-    System_Library core_library = {};
-    App_Functions app = {};
-    {
-        App_Get_Functions *get_funcs = 0;
-        Scratch_Block scratch(win32vars.tctx);
-        
-        List_String_Const_u8 search_list = {};
-        def_search_list_add_system_path(scratch, &search_list, SystemPath_Binary);
-        
-        String_Const_u8 core_path =
-            def_search_get_full_path(scratch, &search_list, SCu8("4ed_app.dll"));
-        
-        log_os(" path to core: '%.*s'\n", string_expand(core_path));
-        
-        if (system_load_library(scratch, core_path, &core_library)){
-            get_funcs = (App_Get_Functions*)system_get_proc(core_library, "app_get_functions");
-            if (get_funcs != 0){
-                app = get_funcs();
-            }
-            else{
-                char msg[] = "Failed to get application code from '4ed_app.dll'.";
-                system_error_box(msg);
-            }
-        }
-        else{
-            char msg[] = "Could not load '4ed_app.dll'. This file should be in the same directory as the main '4ed' executable.";
-            system_error_box(msg);
-        }
-    }
-    
-    log_os(" core loaded\n");
-    
     // NOTE(allen): send system vtable to core
     log_os("Linking vtables...\n");
     
-    app.load_vtables(&system_vtable, &font_vtable, &graphics_vtable);
-    win32vars.log_string = app.get_logger();
+    app_load_vtables(&system_vtable, &font_vtable, &graphics_vtable);
+    log_init();
     
     // NOTE(allen): init & command line parameters
     log_os("Parsing command line...\n");
@@ -1630,7 +1684,7 @@ WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdS
         curdir = string_mod_replace_character(curdir, '\\', '/');
         char **files = 0;
         i32 *file_count = 0;
-        base_ptr = app.read_command_line(win32vars.tctx, curdir, &plat_settings, &files, &file_count, argc, argv);
+        base_ptr = app_read_command_line(win32vars.tctx, curdir, &plat_settings, &files, &file_count, argc, argv);
         {
             i32 end = *file_count;
             i32 i = 0, j = 0;
@@ -1815,7 +1869,7 @@ WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdS
         Scratch_Block scratch(win32vars.tctx);
         String_Const_u8 curdir = system_get_path(scratch, SystemPath_CurrentDirectory);
         curdir = string_mod_replace_character(curdir, '\\', '/');
-        app.init(win32vars.tctx, &target, base_ptr, curdir, custom);
+        app_init(win32vars.tctx, &target, base_ptr, curdir, custom);
     }
     
     //
@@ -2000,7 +2054,7 @@ WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdS
         
         
         // NOTE(allen): Application Core Update
-        Application_Step_Result result = app.step(win32vars.tctx, &target, base_ptr, &input);
+        Application_Step_Result result = app_step(win32vars.tctx, &target, base_ptr, &input);
         
         // NOTE(allen): Finish the Loop
         if (result.perform_kill){
