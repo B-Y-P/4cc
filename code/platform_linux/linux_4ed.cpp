@@ -12,7 +12,7 @@
 
 #include <stdio.h>
 
-#define FPS 60
+#define FPS 120
 #define frame_useconds (Million(1) / FPS)
 #define frame_nseconds (Billion(1) / FPS)
 #define SLASH '/'
@@ -757,8 +757,8 @@ linux_x11_init(int argc, char** argv, Plat_Settings* settings) {
     }
     
     // TODO: window size
-#define WINDOW_W_DEFAULT 800
-#define WINDOW_H_DEFAULT 600
+#define WINDOW_W_DEFAULT 1600
+#define WINDOW_H_DEFAULT 1200
     int w = WINDOW_W_DEFAULT;
     int h = WINDOW_H_DEFAULT;
     
