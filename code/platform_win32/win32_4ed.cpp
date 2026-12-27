@@ -20,6 +20,12 @@
 #pragma comment(lib, "comdlg32.lib")
 #pragma comment(lib, "userenv.lib")
 
+#if ARCH_X64
+#pragma comment(lib, "..\\non-source\\foreign\\x64\\freetype.lib")
+#elif ARCH_X86
+#pragma comment(lib, "..\\non-source\\foreign\\x86\\freetype.lib")
+#endif
+
 #include <stdio.h>
 
 #include "4coder_base_types.h"
@@ -29,118 +35,31 @@
 #include "4coder_table.h"
 #include "4coder_types.h"
 #include "4coder_default_colors.h"
-
 #include "4coder_system_types.h"
-#define STATIC_LINK_API
-#include "generated/system_api.h"
+#include "4coder_doc_content_types.h"
 
 #include "4ed_font_interface.h"
-#define STATIC_LINK_API
-#include "generated/graphics_api.h"
-#define STATIC_LINK_API
-#include "generated/font_api.h"
-
 #include "4ed_font_set.h"
-#include "4ed_render_target.h"
-#include "4coder_search_list.h"
-#include "4ed.h"
+#include "4ed_api_definition.h"
+
+#include "4coder_base_types.cpp"
+#include "4ed_api_definition.cpp"
+
+#define STATIC_LINK_API
+#include "generated/system_api.h"
+#include "generated/graphics_api.h"
+#include "generated/font_api.h"
+#include "generated/custom_api.h"
 
 #include "generated/system_api.cpp"
 #include "generated/graphics_api.cpp"
 #include "generated/font_api.cpp"
-
-//- NOTE(BYP): static linking 4ed with 4ed_app
-#define STATIC_LINK_API
-#define function static
-
-#include "4coder_base_types.cpp"
-#include "4coder_doc_content_types.h"
-#include "4coder_stringf.cpp"
-#include "4coder_events.cpp"
-#include "4coder_hash_functions.cpp"
-#include "4coder_table.cpp"
-#include "4coder_log.cpp"
-#include "4coder_search_list.cpp"
-
-#include "4coder_profile.h"
-#include "4coder_command_map.h"
-
-#include "4ed_render_target.h"
-#include "4ed.h"
-#include "4ed_buffer_model.h"
-#include "4ed_coroutine.h"
-
-#include "4ed_dynamic_variables.h"
-
-#include "4ed_buffer_model.h"
-#include "4ed_translation.h"
-#include "4ed_buffer.h"
-#include "4ed_history.h"
-#include "4ed_file.h"
-
-#include "4ed_working_set.h"
-#include "4ed_hot_directory.h"
-#include "4ed_cli.h"
-#include "4ed_layout.h"
-#include "4ed_view.h"
-#include "4ed_edit.h"
-#include "4ed_text_layout.h"
-#include "4ed_font_set.h"
-#include "4ed_log.h"
-#include "4ed_app_models.h"
-
-#include "4coder_layout.cpp"
-#include "4coder_string_match.h"
-#include "4coder_token.h"
-#include "4coder_string_match.cpp"
-#include "4coder_system_helpers.cpp"
-
-#include "generated/custom_api.h"
 #include "generated/custom_api.cpp"
-
-#include "4coder_app_links_allocator.cpp"
-#include "4coder_system_allocator.cpp"
-#include "4coder_profile.cpp"
-#include "4coder_profile_static_enable.cpp"
-#include "4coder_hash_functions.cpp"
-#include "4coder_buffer_seek_constructors.cpp"
-#include "4coder_command_map.cpp"
-#include "4coder_codepoint_map.cpp"
-
-#include "4coder_token.cpp"
-#include "generated/lexer_cpp.h"
-#include "4ed_api_definition.h"
-#include "generated/lexer_cpp.cpp"
-
-#include "4ed_api_definition.cpp"
 #include "generated/custom_api_constructor.cpp"
-#include "4ed_api_parser.cpp"
-#include "4coder_doc_content_types.cpp"
-#include "docs/4ed_doc_helper.h"
-#include "docs/4ed_doc_helper.cpp"
-#include "docs/4ed_doc_custom_api.cpp"
 
-#include "4ed_log.cpp"
-#include "4ed_coroutine.cpp"
-#include "4ed_mem.cpp"
-#include "4ed_dynamic_variables.cpp"
-#include "4ed_font_set.cpp"
-#include "4ed_translation.cpp"
-#include "4ed_render_target.cpp"
-
-#include "4ed_app_models.cpp"
-#include "4ed_buffer.cpp"
-#include "4ed_string_matching.cpp"
-#include "4ed_history.cpp"
-#include "4ed_file.cpp"
-#include "4ed_working_set.cpp"
-#include "4ed_hot_directory.cpp"
-#include "4ed_cli.cpp"
-#include "4ed_layout.cpp"
-#include "4ed_view.cpp"
-#include "4ed_edit.cpp"
-#include "4ed_text_layout.cpp"
-#include "4ed_api_implementation.cpp"
+// NOTE(BYP): Statically include/build what once was 4ed_app.so
+#include "4ed.h"
+#include "4ed_app_models.h"
 #include "4ed.cpp"
 
 #undef function
@@ -734,18 +653,12 @@ os_popup_error(char *title, char *message){
     ExitProcess(1);
 }
 
-#if ARCH_X64
-#pragma comment(lib, "..\\non-source\\foreign\\x64\\freetype.lib")
-#elif ARCH_X86
-#pragma comment(lib, "..\\non-source\\foreign\\x86\\freetype.lib")
-#endif
-
 #include "4ed_font_provider_freetype.h"
 #include "4ed_font_provider_freetype.cpp"
 
 #if defined( WIN32_DX11 )
 #include "win32_dx11.cpp"
-#else  // WIN32_OPENGL
+#else
 #include "win32_opengl.cpp"
 #endif
 

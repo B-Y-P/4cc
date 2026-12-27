@@ -12,6 +12,34 @@
 #if !defined(FRED_H)
 #define FRED_H
 
+#include "4coder_profile.h"
+#include "4coder_search_list.h"
+#include "4coder_string_match.h"
+
+#include "4coder_stringf.cpp"
+#include "4coder_events.cpp"
+#include "4coder_hash_functions.cpp"
+#include "4coder_table.cpp"
+#include "4coder_log.cpp"
+
+#include "4ed_render_target.h"
+#include "4ed_buffer_model.h"
+#include "4ed_coroutine.h"
+#include "4ed_dynamic_variables.h"
+#include "4ed_translation.h"
+#include "4ed_buffer.h"
+#include "4ed_history.h"
+#include "4ed_file.h"
+
+#include "4ed_working_set.h"
+#include "4ed_hot_directory.h"
+#include "4ed_cli.h"
+#include "4ed_layout.h"
+#include "4ed_view.h"
+#include "4ed_edit.h"
+#include "4ed_text_layout.h"
+#include "4ed_log.h"
+
 #define MAX_VIEWS 16
 
 struct Plat_Settings{

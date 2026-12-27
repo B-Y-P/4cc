@@ -9,6 +9,47 @@
 
 // TOP
 
+#include "4coder_system_allocator.cpp"
+#include "4coder_malloc_allocator.cpp"
+#include "4coder_app_links_allocator.cpp"
+#include "4coder_codepoint_map.cpp"
+
+#include "4coder_layout.cpp"
+#include "4coder_search_list.cpp"
+#include "4coder_string_match.cpp"
+#include "4coder_system_helpers.cpp"
+
+#include "4coder_profile.cpp"
+#include "4coder_profile_static_enable.cpp"
+#include "4coder_buffer_seek_constructors.cpp"
+
+#include "4coder_doc_content_types.cpp"
+
+#include "docs/4ed_doc_helper.h"
+#include "docs/4ed_doc_helper.cpp"
+#include "docs/4ed_doc_custom_api.cpp"
+
+#include "4ed_log.cpp"
+#include "4ed_coroutine.cpp"
+#include "4ed_dynamic_variables.cpp"
+#include "4ed_translation.cpp"
+#include "4ed_font_set.cpp"
+#include "4ed_render_target.cpp"
+
+#include "4ed_app_models.cpp"
+#include "4ed_buffer.cpp"
+#include "4ed_string_matching.cpp"
+#include "4ed_history.cpp"
+#include "4ed_file.cpp"
+#include "4ed_working_set.cpp"
+#include "4ed_hot_directory.cpp"
+#include "4ed_cli.cpp"
+#include "4ed_layout.cpp"
+#include "4ed_view.cpp"
+#include "4ed_edit.cpp"
+#include "4ed_text_layout.cpp"
+#include "4ed_api_implementation.cpp"
+
 internal void
 init_command_line_settings(App_Settings *settings, Plat_Settings *plat_settings, i32 argc, char **argv){
     char *arg = 0;
